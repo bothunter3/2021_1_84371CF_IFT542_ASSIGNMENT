@@ -1,0 +1,33 @@
+flowchart TB
+    Student["Student - Browser"]
+    Admin["Admin - Browser"]
+    EmailService["External Service - Email Notification"]
+
+    subgraph TB1["Trust Boundary 1: Browser to Server - Untrusted Network"]
+        Login["Process: Authentication Login"]
+        Profile["Process: Profile Update"]
+        CourseReg["Process: Course Registration"]
+        Upload["Process: Document Upload"]
+        AdminMgmt["Process: Admin Management"]
+    end
+
+    subgraph TB2["Trust Boundary 2: Server to Database and File Storage"]
+        UsersDB[("Data Store: Users DB - credentials sessions roles")]
+        CourseDB[("Data Store: Course and Enrolment DB")]
+        FileStore[("Data Store: File Storage - uploaded documents")]
+    end
+
+    Student -- Credentials --> Login
+    Student -- Profile Data --> Profile
+    Student -- Course Selection --> CourseReg
+    Student -- File Upload --> Upload
+    Admin -- Admin Commands --> AdminMgmt
+
+    Login -- Auth Check and Session --> UsersDB
+    Profile -- Save Profile --> UsersDB
+    CourseReg -- Write Enrolment --> CourseDB
+    Upload -- Store File Path --> FileStore
+    AdminMgmt -- Read Write Records --> UsersDB
+    AdminMgmt -- Read Write Records --> CourseDB
+
+    Login -. Trust Boundary 3: Server to External Service .-> EmailService
